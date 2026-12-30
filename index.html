@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SN CHENO AI 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{background:#191919;padding:22px;color:#d6ad55}
+header h1{margin:0;font-size:25px}
+header p{color:#aaa}
+nav{display:flex;overflow:auto;background:#202020;padding:10px}
+nav button{background:none;color:white;border:0;padding:13px;white-space:nowrap}
+main{padding:18px}
+.card{background:#202020;padding:18px;margin:15px 0;border-radius:12px;border:1px solid #444}
+h2{color:#d6ad55}
+.number{font-size:26px;color:#d6ad55;font-weight:bold}
+button.action{background:#c69b42;color:#111;padding:13px;border:0;border-radius:7px;font-weight:bold;margin-top:10px}
+input{width:100%;padding:12px;margin:7px 0;background:#333;color:white;border:1px solid #555;border-radius:6px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SN CHENO AI 2.0</h1>
+<p>Inteligência Artificial de Vendas</p>
+</header>
+
+<nav>
+<button onclick="show('inicio')">Painel</button>
+<button onclick="show('produtos')">Produtos</button>
+<button onclick="show('lucro')">Lucros</button>
+<button onclick="show('clientes')">Clientes</button>
+</nav>
+
+<main id="inicio">
+<h2>Painel de controlo</h2>
+
+<div class="card">
+<h3>Estado do sistema</h3>
+<div class="number">ONLINE</div>
+<p>SN CHENO AI preparado para trabalhar.</p>
+</div>
+
+<div class="card">
+<h3>Capital inicial</h3>
+<div class="number">100.000 Kz</div>
+</div>
+
+<div class="card">
+<h3>Meta de lucro por venda</h3>
+<div class="number">40.000 Kz</div>
+</div>
+
+<div class="card">
+<h3>Pesquisa de produtos</h3>
+<p>Descobre produtos com potencial de venda.</p>
+<button class="action" onclick="show('produtos')">Pesquisar produtos</button>
+</div>
+</main>
+
+<main id="produtos" style="display:none">
+<h2>Pesquisa de produtos</h2>
+<div class="card">
+<p>Área de análise de produtos vencedores.</p>
+<button class="action" onclick="alert('A integração de pesquisa automática será configurada na próxima etapa.')">Iniciar análise</button>
+</div>
+</main>
+
+<main id="lucro" style="display:none">
+<h2>Calculadora de lucros</h2>
+<div class="card">
+<label>Preço de venda (Kz)</label>
+<input id="venda" type="number">
+<label>Custo do produto (Kz)</label>
+<input id="custo" type="number">
+<label>Transporte (Kz)</label>
+<input id="transporte" type="number">
+<label>Publicidade (Kz)</label>
+<input id="publicidade" type="number">
+<label>Entrega e outros custos (Kz)</label>
+<input id="outros" type="number">
+<button class="action" onclick="calcular()">Calcular lucro</button>
+<h2 id="resultado">Lucro: 0 Kz</h2>
+</div>
+</main>
+
+<main id="clientes" style="display:none">
+<h2>Gestão de clientes</h2>
+<div class="card">
+<p>Área de registo de clientes e encomendas.</p>
+<input placeholder="Nome do cliente">
+<input placeholder="Contacto WhatsApp">
+<input placeholder="Produto encomendado">
+<button class="action" onclick="alert('O registo de clientes será ligado à base de dados na próxima etapa.')">Registar cliente</button>
+</div>
+</main>
+
+<script>
+function show(id){
+document.querySelectorAll('main').forEach(x=>x.style.display='none');
+document.getElementById(id).style.display='block';
+}
+function calcular(){
+let v=Number(document.getElementById('venda').value);
+let c=Number(document.getElementById('custo').value);
+let t=Number(document.getElementById('transporte').value);
+let p=Number(document.getElementById('publicidade').value);
+let o=Number(document.getElementById('outros').value);
+let lucro=v-c-t-p-o;
+document.getElementById('resultado').innerText='Lucro: '+lucro.toLocaleString('pt-PT')+' Kz';
+}
+</script>
+
+</body>
+</html>
