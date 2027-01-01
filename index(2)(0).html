@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SN CHENO AI 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
+header{background:#191919;padding:20px;border-bottom:2px solid #c69b42}
+h1,h2,.number{color:#d6ad55}
+h1{margin:0;font-size:24px}
+nav{display:flex;overflow-x:auto;background:#202020;position:sticky;top:0}
+nav button{flex:1;padding:15px 8px;background:none;color:#fff;border:0;border-bottom:3px solid transparent;font-size:14px}
+nav button.on{border-color:#c69b42;color:#d6ad55}
+main{padding:16px;max-width:600px;margin:auto}
+.card{background:#202020;padding:16px;margin-bottom:12px;border-radius:12px;border:1px solid #444;overflow-wrap:anywhere}
+.number{font-size:28px;font-weight:bold}
+label{display:block;margin-top:8px;font-size:14px;color:#bbb}
+input,select{width:100%;padding:13px;margin-top:4px;background:#111;color:#fff;border:1px solid #555;border-radius:7px;font-size:16px}
+button.action{width:100%;background:#c69b42;color:#111;padding:14px;border:0;border-radius:8px;font-weight:bold;margin-top:12px}
+button.del{background:none;border:1px solid #666;color:#ccc;border-radius:7px;padding:8px 12px;margin-top:8px}
+section{display:none}
+section.on{display:block}
+</style>
+</head>
+<body>
+<header><h1>SN CHENO AI 2.0</h1></header>
+<nav>
+<button data-s="painel">Painel</button>
+<button data-s="produtos">Produtos</button>
+<button data-s="encomendas">Encomendas</button>
+<button data-s="lucros">Calculadora</button>
+</nav>
+<main>
+
+<section id="painel">
+<div class="card">Encomendas de hoje<div class="number" id="hojeN"></div></div>
+<div class="card">Lucro de hoje (confirmadas e entregues)<div class="number" id="hojeL"></div></div>
+<div class="card">Lucro total<div class="number" id="totalL"></div></div>
+<div class="card">Capital inicial: 100.000 Kz<br><br>Meta por venda: 40.000 Kz</div>
+<button class="action" onclick="exportar()">Guardar cópia dos dados</button>
+<label>Repor uma cópia<input type="file" accept=".json" onchange="importar(this)"></label>
+</section>
+
+<section id="produtos">
+<h2>Produtos</h2>
+<div class="card">
+<label>Nome<input id="pNome"></label>
+<label>Custo (Kz)<input id="pCusto" type="number" inputmode="numeric"></label>
+<label>Preço de venda (Kz)<input id="pVenda" type="number" inputmode="numeric"></label>
+<button class="action" onclick="addProduto()">Guardar produto</button>
+</div>
+<div id="listaP"></div>
+</section>
+
+<section id="encomendas">
+<h2>Encomendas</h2>
+<div class="card">
+<label>Produto<select id="eProd"></select></label>
+<label>Nome do cliente<input id="eNome"></label>
+<label>Telefone<input id="eTel" type="tel"></label>
+<label>Endereço<input id="eEnd"></label>
+<label>Despesas: transporte, publicidade, entrega (Kz)<input id="eDesp" type="number" inputmode="numeric"></label>
+<button class="action" onclick="addEncomenda()">Guardar encomenda</button>
+</div>
+<div id="listaE"></div>
+</section>
+
+<section id="lucros">
+<h2>Calculadora de lucros</h2>
+<div class="card">
+<label>Custo do produto<input class="c" id="cp" type="number"></label>
+<label>Transporte<input class="c" id="tr" type="number"></label>
+<label>Publicidade<input class="c" id="pu" type="number"></label>
+<label>Entrega<input class="c" id="en" type="number"></label>
+<label>Preço de venda<input class="c" id="pv" type="number"></label>
+<h3 id="lucro">Lucro: 0 Kz</h3>
+</div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const CHAVE='sncheno';
+const ESTADOS=['Pendente','Confirmada','Entregue','Cancelada'];
+let db={produtos:[],encomendas:[]};
+try{db=JSON.parse(localStorage.getItem(CHAVE))||db}catch(e){}
+
+const kz=n=>n.toLocaleString('pt-PT')+' Kz';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hoje=()=>new Date().toLocaleDateString('pt-PT');
+const conta=e=>e.estado==='Confirmada'||e.estado==='Entregue';
+const soma=l=>l.filter(conta).reduce((s,e)=>s+e.lucro,0);
+
+function guardar(){
+ try{localStorage.setItem(CHAVE,JSON.stringify(db))}
+ catch(e){alert('Não foi possível guardar neste navegador.')}
+ desenhar();
+}
+
+function show(id){
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+
+function addProduto(){
+ const nome=$('pNome').value.trim(),custo=+$('pCusto').value,venda=+$('pVenda').value;
+ if(!nome||custo<=0||venda<=0)return alert('Preencha nome, custo e preço.');
+ db.produtos.push({nome,custo,venda});
+ $('pNome').value=$('pCusto').value=$('pVenda').value='';
+ guardar();
+}
+
+function addEncomenda(){
+ const p=db.produtos[$('eProd').value],nome=$('eNome').value.trim(),tel=$('eTel').value.trim();
+ if(!p)return alert('Registe primeiro um produto.');
+ if(!nome||!tel)return alert('Preencha o nome e o telefone.');
+ db.encomendas.push({data:hoje(),produto:p.nome,nome,tel,end:$('eEnd').value.trim(),
+  lucro:p.venda-p.custo-(+$('eDesp').value),estado:'Pendente'});
+ $('eNome').value=$('eTel').value=$('eEnd').value=$('eDesp').value='';
+ guardar();
+}
+
+function apagar(lista,i){
+ if(confirm('Apagar este registo?')){db[lista].splice(i,1);guardar()}
+}
+function mudar(i,v){db.encomendas[i].estado=v;guardar()}
+
+function desenhar(){
+ const h=db.encomendas.filter(e=>e.data===hoje());
+ $('hojeN').textContent=h.filter(e=>e.estado!=='Cancelada').length;
+ $('hojeL').textContent=kz(soma(h));
+ $('totalL').textContent=kz(soma(db.encomendas));
+ $('eProd').innerHTML=db.produtos.map((p,i)=>`<option value="${i}">${esc(p.nome)}</option>`).join('');
+ $('listaP').innerHTML=db.produtos.map((p,i)=>`<div class="card"><b>${esc(p.nome)}</b><br>
+  Lucro bruto: ${kz(p.venda-p.custo)}<br>${p.venda-p.custo>=40000?'Meta atingida':'Abaixo da meta'}<br>
+  <button class="del" onclick="apagar('produtos',${i})">Apagar</button></div>`).join('')||'<p>Ainda não há produtos.</p>';
+ $('listaE').innerHTML=db.encomendas.map((e,i)=>`<div class="card"><b>${esc(e.nome)}</b>, ${esc(e.produto)}<br>
+  ${esc(e.tel)}<br>${esc(e.end)}<br>${esc(e.data)}. Lucro: ${kz(e.lucro)}
+  <select onchange="mudar(${i},this.value)">${ESTADOS.map(s=>`<option ${s===e.estado?'selected':''}>${s}</option>`).join('')}</select>
+  <button class="del" onclick="apagar('encomendas',${i})">Apagar</button></div>`).reverse().join('')||'<p>Ainda não há encomendas.</p>';
+}
+
+document.querySelectorAll('.c').forEach(i=>i.oninput=()=>{
+ $('lucro').textContent='Lucro: '+kz($('pv').value-$('cp').value-$('tr').value-$('pu').value-$('en').value);
+});
+
+function exportar(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
+ a.download='sncheno-dados.json';
+ a.click();
+}
+async function importar(input){
+ try{
+  const d=JSON.parse(await input.files[0].text());
+  if(!Array.isArray(d.produtos)||!Array.isArray(d.encomendas))throw 0;
+  if(confirm('Substituir os dados atuais pela cópia?')){db=d;guardar()}
+ }catch(e){alert('Ficheiro inválido.')}
+ input.value='';
+}
+
+show('painel');
+desenhar();
+</script>
+</body>
+</html>
