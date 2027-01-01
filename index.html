@@ -76,3 +76,105 @@ section.on{display:block}
 <label>Publicidade<input class="c" id="pu" type="number"></label>
 <label>Entrega<input class="c" id="en" type="number"></label>
 <label>Preço de venda<input class="c" id="pv" type="number"></label>
+<label>Preço de venda<input class="c" id="pv" type="number"></label>
+<h3 id="lucro">Lucro: 0 Kz</h3>
+</div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const CHAVE='sncheno';
+const ESTADOS=['Pendente','Confirmada','Entregue','Cancelada'];
+let db={produtos:[],encomendas:[]};
+try{db=JSON.parse(localStorage.getItem(CHAVE))||db}catch(e){}
+
+const kz=n=>n.toLocaleString('pt-PT')+' Kz';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hoje=()=>new Date().toLocaleDateString('pt-PT');
+const conta=e=>e.estado==='Confirmada'||e.estado==='Entregue';
+const soma=l=>l.filter(conta).reduce((s,e)=>s+e.lucro,0);
+
+function guardar(){
+ try{localStorage.setItem(CHAVE,JSON.stringify(db))}
+ catch(e){alert('Não foi possível guardar neste navegador.')}
+ desenhar();
+}
+
+function show(id){
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+
+function addProduto(){
+ const nome=$('pNome').value.trim(),custo=+$('pCusto').value,venda=+$('pVenda').value;
+ if(!nome||custo<=0||venda<=0)return alert('Preencha nome, custo e preço.');
+ db.produtos.push({nome,custo,venda});
+ $('pNome').value=$('pCusto').value=$('pVenda').value='';
+ guardar();
+}
+
+function addEncomenda(){
+ const p=db.produtos[$('eProd').value],nome=$('eNome').value.trim(),tel=$('eTel').value.trim();
+ if(!p)return alert('Registe primeiro um produto.');
+ if(!nome||!tel)return alert('Preencha o nome e o telefone.');
+ db.encomendas.push({data:hoje(),produto:p.nome,nome,tel,end:$('eEnd').value.trim(),
+  lucro:p.venda-p.custo-(+$('eDesp').value),estado:'Pendente'});
+ $('eNome').value=$('eTel').value=$('eEnd').value=$('eDesp').value='';
+ guardar();
+}
+
+function apagar(lista,i){
+ if(confirm('Apagar este registo?')){db[lista].splice(i,1);guardar()}
+}
+function mudar(i,v){db.encomendas[i].estado=v;guardar()}
+
+function zap(e){
+ let n=e.tel.replace(/\D/g,'').replace(/^00/,'');
+ if(n.length===9)n='244'+n;
+ const msg=`Olá ${e.nome}, recebemos a sua encomenda de ${e.produto}. `+
+  (e.end?`Pode confirmar o endereço: ${e.end}?`:'Pode enviar-nos o endereço de entrega?');
+ return 'https://wa.me/'+n+'?text='+encodeURIComponent(msg);
+}
+
+function desenhar(){
+ const h=db.encomendas.filter(e=>e.data===hoje());
+ $('hojeN').textContent=h.filter(e=>e.estado!=='Cancelada').length;
+ $('hojeL').textContent=kz(soma(h));
+ $('totalL').textContent=kz(soma(db.encomendas));
+ $('eProd').innerHTML=db.produtos.map((p,i)=>`<option value="${i}">${esc(p.nome)}</option>`).join('');
+ $('listaP').innerHTML=db.produtos.map((p,i)=>`<div class="card"><b>${esc(p.nome)}</b><br>
+  Lucro bruto: ${kz(p.venda-p.custo)}<br>${p.venda-p.custo>=40000?'Meta atingida':'Abaixo da meta'}<br>
+  <button class="del" onclick="apagar('produtos',${i})">Apagar</button></div>`).join('')||'<p>Ainda não há produtos.</p>';
+ $('listaE').innerHTML=db.encomendas.map((e,i)=>`<div class="card"><b>${esc(e.nome)}</b>, ${esc(e.produto)}<br>
+  ${esc(e.tel)}<br>${esc(e.end)}<br>${esc(e.data)}. Lucro: ${kz(e.lucro)}
+  <select onchange="mudar(${i},this.value)">${ESTADOS.map(s=>`<option ${s===e.estado?'selected':''}>${s}</option>`).join('')}</select>
+  <a class="action" target="_blank" rel="noopener" href="${zap(e)}">Enviar mensagem no WhatsApp</a>
+  <button class="del" onclick="apagar('encomendas',${i})">Apagar</button></div>`).reverse().join('')||'<p>Ainda não há encomendas.</p>';
+}
+
+document.querySelectorAll('.c').forEach(i=>i.oninput=()=>{
+ $('lucro').textContent='Lucro: '+kz($('pv').value-$('cp').value-$('tr').value-$('pu').value-$('en').value);
+});
+
+function exportar(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
+ a.download='sncheno-dados.json';
+ a.click();
+}
+async function importar(input){
+ try{
+  const d=JSON.parse(await input.files[0].text());
+  if(!Array.isArray(d.produtos)||!Array.isArray(d.encomendas))throw 0;
+  if(confirm('Substituir os dados atuais pela cópia?')){db=d;guardar()}
+ }catch(e){alert('Ficheiro inválido.')}
+ input.value='';
+}
+
+show('painel');
+desenhar();
+</script>
+</body>
+</html>
