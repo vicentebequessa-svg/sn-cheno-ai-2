@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SN CHENO AI 2.0</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#101010;
+color:white;
+font-family:Arial,sans-serif;
+}
+header{
+background:#191919;
+padding:22px;
+border-bottom:2px solid #c69b42;
+}
+header h1{color:#d6ad55;margin:0}
+header p{color:#aaa}
+nav{
+display:flex;
+overflow:auto;
+background:#202020;
+}
+nav button{
+padding:15px;
+background:none;
+color:white;
+border:0;
+font-size:14px;
+}
+main{padding:18px}
+.card{
+background:#202020;
+padding:20px;
+margin-bottom:15px;
+border-radius:12px;
+border:1px solid #444;
+}
+h2{color:#d6ad55}
+.number{
+font-size:26px;
+color:#d6ad55;
+font-weight:bold;
+}
+button.action{
+background:#c69b42;
+color:#111;
+padding:13px;
+border:0;
+border-radius:8px;
+font-weight:bold;
+margin-top:10px;
+}
+input,select{
+width:100%;
+padding:13px;
+margin:7px 0;
+background:#111;
+color:white;
+border:1px solid #555;
+border-radius:7px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>SN CHENO AI 2.0</h1>
+<p>Inteligência Artificial de Vendas</p>
+</header>
+
+<nav>
+<button onclick="show('painel')">Painel</button>
+<button onclick="show('produtos')">Produtos</button>
+<button onclick="show('lucros')">Lucros</button>
+<button onclick="show('clientes')">Clientes</button>
+</nav>
+
+<main>
+
+<section id="painel">
+<h2>Painel de controlo</h2>
+
+<div class="card">
+<h3>Estado do sistema</h3>
+<div class="number">ONLINE</div>
+<p>SN CHENO AI preparado para trabalhar.</p>
+</div>
+
+<div class="card">
+<h3>Capital inicial</h3>
+<div class="number">100.000 Kz</div>
+</div>
+
+<div class="card">
+<h3>Meta de lucro por venda</h3>
+<div class="number">40.000 Kz</div>
+</div>
+</section>
+
+<section id="produtos" style="display:none">
+<h2>Pesquisa de produtos</h2>
+
+<div class="card">
+<p>Regista produtos para análise de vendas.</p>
+<input id="produto" placeholder="Nome do produto">
+<input id="custo" type="number" placeholder="Custo do produto (Kz)">
+<input id="venda" type="number" placeholder="Preço de venda (Kz)">
+<button class="action" onclick="adicionar()">Analisar produto</button>
+<div id="resultado"></div>
+</div>
+</section>
+
+<section id="lucros" style="display:none">
+<h2>Calculadora de lucros</h2>
+
+<div class="card">
+<input id="cp" type="number" placeholder="Custo do produto">
+<input id="tr" type="number" placeholder="Transporte">
+<input id="pu" type="number" placeholder="Publicidade">
+<input id="en" type="number" placeholder="Entrega">
+<input id="pv" type="number" placeholder="Preço de venda">
+
+<button class="action" onclick="calcular()">Calcular lucro</button>
+
+<h3 id="lucro">Lucro: 0 Kz</h3>
+</div>
+</section>
+
+<section id="clientes" style="display:none">
+<h2>Gestão de clientes</h2>
+
+<div class="card">
+<input placeholder="Nome do cliente" id="nome">
+<input placeholder="Telefone" id="telefone">
+<select id="estado">
+<option>Interessado</option>
+<option>Em negociação</option>
+<option>Pedido confirmado</option>
+<option>Entregue</option>
+</select>
+<button class="action" onclick="cliente()">Guardar cliente</button>
+<div id="lista"></div>
+</div>
+</section>
+
+</main>
+
+<script>
+function show(id){
+document.querySelectorAll('main section').forEach(s=>{
+s.style.display='none';
+});
+document.getElementById(id).style.display='block';
+}
+
+function adicionar(){
+let nome=document.getElementById('produto').value;
+let custo=Number(document.getElementById('custo').value);
+let venda=Number(document.getElementById('venda').value);
+
+if(!nome || custo<=0 || venda<=0){
+alert('Preenche todos os campos.');
+return;
+}
+
+let lucro=venda-custo;
+
+document.getElementById('resultado').innerHTML=
+'<h3>'+nome+'</h3>'+
+'<p>Lucro bruto: '+lucro.toLocaleString('pt-PT')+' Kz</p>'+
+'<p>'+(lucro>=40000?'Meta de lucro atingida':'Lucro abaixo da meta')+'</p>';
+}
+
+function calcular(){
+let custo=Number(document.getElementById('cp').value);
+let transporte=Number(document.getElementById('tr').value);
+let publicidade=Number(document.getElementById('pu').value);
+let entrega=Number(document.getElementById('en').value);
+let venda=Number(document.getElementById('pv').value);
+
+let lucro=venda-custo-transporte-publicidade-entrega;
+
+document.getElementById('lucro').innerText=
+'Lucro real estimado: '+lucro.toLocaleString('pt-PT')+' Kz';
+}
+
+function cliente(){
+let nome=document.getElementById('nome').value;
+let telefone=document.getElementById('telefone').value;
+let estado=document.getElementById('estado').value;
+
+if(!nome || !telefone){
+alert('Preenche o nome e telefone.');
+return;
+}
+
+document.getElementById('lista').innerHTML+=
+'<div class="card"><b>'+nome+'</b><br>'+
+telefone+'<br>'+estado+'</div>';
+}
+</script>
+
+</body>
+</html>
