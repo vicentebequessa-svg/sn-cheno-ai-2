@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SN CHENO AI 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
+header{background:#191919;padding:20px;border-bottom:2px solid #c69b42}
+h1,h2,.number{color:#d6ad55}
+h1{margin:0;font-size:24px}
+nav{display:flex;overflow-x:auto;background:#202020;position:sticky;top:0}
+nav button{flex:1;padding:15px 8px;background:none;color:#fff;border:0;border-bottom:3px solid transparent;font-size:14px}
+nav button.on{border-color:#c69b42;color:#d6ad55}
+main{padding:16px;max-width:600px;margin:auto}
+.card{background:#202020;padding:16px;margin-bottom:12px;border-radius:12px;border:1px solid #444;overflow-wrap:anywhere}
+.number{font-size:28px;font-weight:bold}
+label{display:block;margin-top:8px;font-size:14px;color:#bbb}
+input,select{width:100%;padding:13px;margin-top:4px;background:#111;color:#fff;border:1px solid #555;border-radius:7px;font-size:16px}
+button.action{width:100%;background:#c69b42;color:#111;padding:14px;border:0;border-radius:8px;font-weight:bold;margin-top:12px}
+button.del{background:none;border:1px solid #666;color:#ccc;border-radius:7px;padding:8px 12px;margin-top:8px}
+a.action{display:block;text-align:center;text-decoration:none;background:#c69b42;color:#111;padding:14px;border-radius:8px;font-weight:bold;margin-top:12px}
+section{display:none}
+section.on{display:block}
+</style>
+</head>
+<body>
+<header><h1>SN CHENO AI 2.0</h1></header>
+<nav>
+<button data-s="painel">Painel</button>
+<button data-s="produtos">Produtos</button>
+<button data-s="encomendas">Encomendas</button>
+<button data-s="lucros">Calculadora</button>
+</nav>
+<main>
+
+<section id="painel">
+<div class="card">Encomendas de hoje<div class="number" id="hojeN"></div></div>
+<div class="card">Lucro de hoje (confirmadas e entregues)<div class="number" id="hojeL"></div></div>
+<div class="card">Lucro total<div class="number" id="totalL"></div></div>
+<div class="card">Capital inicial: 100.000 Kz<br><br>Meta por venda: 40.000 Kz</div>
+<button class="action" onclick="exportar()">Guardar cópia dos dados</button>
+<label>Repor uma cópia<input type="file" accept=".json" onchange="importar(this)"></label>
+</section>
+
+<section id="produtos">
+<h2>Produtos</h2>
+<div class="card">
+<label>Nome<input id="pNome"></label>
+<label>Custo (Kz)<input id="pCusto" type="number" inputmode="numeric"></label>
+<label>Preço de venda (Kz)<input id="pVenda" type="number" inputmode="numeric"></label>
+<button class="action" onclick="addProduto()">Guardar produto</button>
+</div>
+<div id="listaP"></div>
+</section>
+
+<section id="encomendas">
+<h2>Encomendas</h2>
+<div class="card">
+<label>Produto<select id="eProd"></select></label>
+<label>Nome do cliente<input id="eNome"></label>
+<label>Telefone<input id="eTel" type="tel"></label>
+<label>Endereço<input id="eEnd"></label>
+<label>Despesas: transporte, publicidade, entrega (Kz)<input id="eDesp" type="number" inputmode="numeric"></label>
+<button class="action" onclick="addEncomenda()">Guardar encomenda</button>
+</div>
+<div id="listaE"></div>
+</section>
+
+<section id="lucros">
+<h2>Calculadora de lucros</h2>
+<div class="card">
+<label>Custo do produto<input class="c" id="cp" type="number"></label>
+<label>Transporte<input class="c" id="tr" type="number"></label>
+<label>Publicidade<input class="c" id="pu" type="number"></label>
+<label>Entrega<input class="c" id="en" type="number"></label>
+<label>Preço de venda<input class="c" id="pv" type="number"></label>
