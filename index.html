@@ -176,5 +176,34 @@ async function importar(input){
 show('painel');
 desenhar();
 </script>
-</body>
+<script>
+document.querySelector('nav').insertAdjacentHTML('beforeend','<button data-s="vencedores">Vencedores</button>');
+document.querySelector('main').insertAdjacentHTML('beforeend',
+ '<section id="vencedores"><h2>Produtos vencedores</h2><p>5 é sempre o melhor: muita procura, pouca concorrência, entrega fácil.</p><div id="listaV"></div></section>');
+document.querySelector('[data-s="vencedores"]').onclick=()=>show('vencedores');
+
+const CRITERIOS={procura:'Procura',concorrencia:'Pouca concorrência',entrega:'Entrega fácil'};
+const pontos=p=>{
+ const n=p.notas||{};
+ if(!Object.keys(CRITERIOS).every(k=>n[k]))return null;
+ const margem=Math.min(5,Math.max(1,Math.round((p.venda-p.custo)/8000)));
+ return margem+n.procura+n.concorrencia+n.entrega;
+};
+function avaliar(i,k,v){
+ db.produtos[i].notas={...db.produtos[i].notas,[k]:+v};
+ guardar();
+}
+function desenharV(){
+ $('listaV').innerHTML=db.produtos.map((p,i)=>({p,i,t:pontos(p)}))
+  .sort((a,b)=>(b.t||0)-(a.t||0))
+  .map(({p,i,t})=>`<div class="card"><b>${esc(p.nome)}</b><br>
+   ${t===null?'Falta avaliar':t+' de 20 pontos. '+(t>=15?'Testar primeiro':t>=11?'Testar com cuidado':'Deixar para depois')}
+   ${Object.entries(CRITERIOS).map(([k,nome])=>`<label>${nome}<select onchange="avaliar(${i},'${k}',this.value)">
+   <option value="">Escolher</option>${[1,2,3,4,5].map(v=>`<option ${p.notas&&p.notas[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div>`)
+  .join('')||'<p>Registe primeiro um produto.</p>';
+}
+const desenharAntes=desenhar;
+desenhar=()=>{desenharAntes();desenharV()};
+desenharV();
+</script></body>
 </html>
